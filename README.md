@@ -1,70 +1,66 @@
 # yaag — Year at a Glance
 
 Your entire year on one sheet of A3, so you can stare at all 365 days at once and
-feel appropriately small. LaTeX/TikZ, any year, no apps, no subscriptions, no
+feel appropriately small. Typst, any year, no apps, no subscriptions, no
 notifications.
 
-- 12 rows (months) × 31 columns (days); each cell shows weekday initial and date
-- Weekends shaded light grey; non-existent dates (e.g. Feb 30) shaded darker
-- Leap years handled; weekdays computed in-document ([Sakamoto's
-  algorithm](https://www.geeksforgeeks.org/dsa/tomohiko-sakamotos-algorithm-finding-day-week/),
-  so any Gregorian year works
-- Rows stretch to fill the page height
+- Leap years and weekdays handled by Typst's `datetime`, so any Gregorian year works
 
 ## Build
 
-Default year (2049; set in `yaag.tex`):
+Default year (2049; set in `yaag.typ`):
 
 ```sh
-pdflatex yaag.tex
+typst compile yaag.typ
 ```
 
 Any other year, without editing the file:
 
 ```sh
-pdflatex "\def\Year{2030}\input{yaag.tex}"
+typst compile --input year=2030 yaag.typ
 ```
 
-Output: `yaag.pdf`. Requires `tikz`, `xcolor`, `geometry`, `helvet`.
+Output: `yaag.pdf`. Requires Typst and the TeX Gyre Heros font.
 
-## For Time travellers
+## Prebuilt PDFs
 
-The Gregorian calendar only starts in October 1582, so use years ≥ 1583. Earlier
-years render as proleptic Gregorian, which no one actually used at the time (and
-1582 still shows the ten days, 5–14 Oct, that never happened).
+`calendars/yaag-<year>.pdf`. The calendar updates automatically every December:
+a GitHub Action builds next year's calendar on Dec 1 and commits it to the repo.
 
-Adoption was staggered over 340 years. Local date of the switch (Julian → Gregorian):
+To build a different year yourself, change the `year` input (see Build) and
+run `typst compile`, or run the Action manually from the Actions tab with the `year`
+input.
+
+## Time travellers, read this first
+
+Warranty void before October 1582. The Gregorian calendar only exists from
+then on, so bring your own year ≥ 1583. Earlier years render as proleptic
+Gregorian, a calendar nobody was using at the time, and 1582 still prints the
+ten days (5–14 Oct) that the Pope deleted.
+
+Nobody switched on the same day, so your landing date matters (Julian → Gregorian):
 
 | When | Where |
 |---|---|
-| 4 Oct → 15 Oct 1582 | Spain, Portugal, Papal States, most Italian states, Polish–Lithuanian Commonwealth (first) |
-| Dec 1582 | France, Spanish Netherlands, Holland, Zeeland, Lorraine |
-| 1583–1584 | Catholic German states, Austria, Catholic Switzerland |
-| 1587 | Hungary |
-| 1700 | Protestant Germany, Denmark–Norway, Protestant Netherlands and Switzerland |
-| 1752 | Britain and its colonies (incl. North America): 2 Sep → 14 Sep |
-| 1753 | Sweden and Finland |
+| Oct 1582 | Spain, Portugal, Italy, Poland (first) |
+| Dec 1582 | France, Low Countries (Catholic) |
+| 1583–87 | Austria, Catholic Germany, Hungary |
+| 1700 | Protestant Germany, Denmark, Norway |
+| 1752 | Britain and colonies, incl. India  |
+| 1753 | Sweden |
 | 1873 | Japan |
-| 1912–1929 | China (republic 1912; nationwide 1929) |
-| 1916 | Bulgaria |
-| 1918 | Russia (31 Jan → 14 Feb), Estonia |
-| 1919 | Serbia/Yugoslavia, Romania |
-| 1923 | Greece (last in Europe) |
-| 1926 | Turkey |
+| 1912–29 | China |
+| 1916–19 | Bulgaria, Russia, Balkans |
+| 1923 | Greece |
+| 1926 | Turkey (last call) |
 
-Safe everywhere, no doubt: any year ≥ 1927. Every Julian-calendar country has
-switched by then. (Iran, Afghanistan, Ethiopia, Nepal and, until 2016, Saudi
-Arabia keep other official calendars alongside, but use Gregorian
-internationally.) Safe for most of Europe: ≥ 1753. Safe for Spain, Portugal
-and Italy: ≥ 1583.
-
-Weekdays are unaffected by the switch (Thu 4 Oct 1582 was followed by Fri 15
-Oct); only the date labels jumped.
+Safe everywhere: any year ≥ 1927. Every Julian-calendar country has switched by
+then. (Iran, Afghanistan, Ethiopia, Nepal and, until 2016, Saudi Arabia keep
+other official calendars alongside, but use Gregorian internationally.) Safe
+for most of Europe: ≥ 1753. Safe for Spain, Portugal and Italy: ≥ 1583.
 
 ## Customise
 
-- Default year: `\def\Year{2049}` on line 13
+- Default year: `default: "2049"` in `yaag.typ`
 - Colours: `wk` (weekends), `nodate` (invalid dates)
-- Paper/margins: `\documentclass[a3paper,landscape]` and `geometry` options
-
-Next update: December.
+- Paper/margins: `#set page(...)`; row height assumes A3 landscape with 12mm margins
