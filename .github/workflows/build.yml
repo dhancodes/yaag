@@ -1,0 +1,47 @@
+name: build
+
+on:
+  schedule:
+    - cron: "0 0 1 12 *"  # Dec 1, 00:00 UTC (builds next year)
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Year (default: next year if December, else current)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-extra texlive-pictures texlive-fonts-recommended
+
+      - name: Build
+        run: |
+          YEAR="${{ inputs.year }}"
+          if [ -z "$YEAR" ]; then
+            YEAR=$(date -u +%Y)
+            [ "$(date -u +%m)" = 12 ] && YEAR=$((YEAR + 1))
+          fi
+          echo "YEAR=$YEAR" >> "$GITHUB_ENV"
+          pdflatex -interaction=nonstopmode -jobname="yaag-$YEAR" "\def\Year{$YEAR}\input{yaag.tex}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yaag-${{ env.YEAR }}
+          path: yaag-${{ env.YEAR }}.pdf
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$YEAR" "yaag-$YEAR.pdf" --title "$YEAR" --notes "Year at a Glance $YEAR" \
+            || gh release upload "$YEAR" "yaag-$YEAR.pdf" --clobber
