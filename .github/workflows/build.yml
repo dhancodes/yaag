@@ -39,9 +39,12 @@ jobs:
           name: yaag-${{ env.YEAR }}
           path: yaag-${{ env.YEAR }}.pdf
 
-      - name: Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit PDF
         run: |
-          gh release create "$YEAR" "yaag-$YEAR.pdf" --title "$YEAR" --notes "Year at a Glance $YEAR" \
-            || gh release upload "$YEAR" "yaag-$YEAR.pdf" --clobber
+          mkdir -p calendars
+          mv "yaag-$YEAR.pdf" calendars/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calendars
+          git diff --cached --quiet || git commit -m "Add $YEAR calendar"
+          git push
